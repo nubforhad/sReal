@@ -308,7 +308,7 @@
             <div class="border-b border-slate-200 bg-slate-50 px-5 py-4">
                 <h2 class="font-semibold text-slate-800">
                     <i class="bi bi-person-workspace mr-2"></i>
-                    Contractor & Engineer Information
+                Engineer Information
                 </h2>
             </div>
 
@@ -316,7 +316,7 @@
 
                 <div>
                     <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Contractor Name
+                        Engineer Name
                     </label>
 
                     <input type="text" name="contractor_name"
@@ -330,7 +330,7 @@
 
                 <div>
                     <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Contractor Phone
+                        Engineer Phone
                     </label>
 
                     <input type="text" name="contractor_phone"
@@ -358,7 +358,7 @@
 
                 <div>
                     <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Engineer Name
+                        Engineer Designation
                     </label>
 
                     <input type="text" name="engineer_name"

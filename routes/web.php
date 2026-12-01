@@ -66,6 +66,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('construction-costs', ConstructionCostController::class)->names('construction-costs');
     Route::get('construction-costs/{constructionCost}/print',  [ConstructionCostController::class, 'print'])->name('construction-costs.print');
 
+
+
+    
+
 });
 
 

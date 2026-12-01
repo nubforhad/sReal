@@ -247,9 +247,7 @@
                                 Project
                             </th>
 
-                            <th class="whitespace-nowrap px-4 py-3 font-semibold">
-                                Location
-                            </th>
+                            <th class="whitespace-nowrap px-4 py-3 font-semibold">  Location  </th>
 
                             <th class="whitespace-nowrap px-4 py-3 font-semibold">
                                 Size
@@ -262,28 +260,19 @@
                             <th class="whitespace-nowrap px-4 py-3 font-semibold">
                                 Owner
                             </th>
-
                             <th class="whitespace-nowrap px-4 py-3 font-semibold">
                                 Status
                             </th>
-
                             <th class="whitespace-nowrap px-4 py-3 text-right font-semibold">
                                 Actions
                             </th>
                         </tr>
-
                     </thead>
-
-
                     <tbody class="divide-y divide-slate-100">
-
                         @foreach($lands as $land)
-
                             <tr class="transition hover:bg-slate-50">
-
                                 {{-- Land --}}
                                 <td class="px-4 py-4 align-top">
-
                                     <div class="font-semibold text-slate-800">
                                         {{ $land->land_code }}
                                     </div>
@@ -293,104 +282,72 @@
                                             {{ $land->land_name }}
                                         </div>
                                     @endif
-
                                     @if($land->khatian_no || $land->dag_no)
-
                                         <div class="mt-2 flex flex-wrap gap-1">
-
                                             @if($land->khatian_no)
                                                 <span class="rounded bg-blue-50 px-2 py-1 text-xs text-blue-700">
                                                     Khatian: {{ $land->khatian_no }}
                                                 </span>
                                             @endif
-
                                             @if($land->dag_no)
                                                 <span class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">
                                                     Dag: {{ $land->dag_no }}
                                                 </span>
                                             @endif
-
                                         </div>
-
                                     @endif
-
                                 </td>
-
-
                                 {{-- Company / Branch --}}
                                 <td class="px-4 py-4 align-top">
-
                                     <div class="font-medium text-slate-700">
                                         {{ $land->company?->name ?? '—' }}
                                     </div>
-
                                     <div class="mt-1 text-xs text-slate-500">
                                         {{ $land->branch?->name ?? '—' }}
                                     </div>
-
                                 </td>
-
-
                                 {{-- Project --}}
                                 <td class="px-4 py-4 align-top">
 
                                     @if($land->project)
-
                                         <div class="font-medium text-slate-700">
                                             {{ $land->project->project_name }}
                                         </div>
-
                                         <div class="mt-1 text-xs text-slate-500">
                                             {{ $land->project->project_code }}
                                         </div>
-
                                     @else
                                         <span class="text-slate-400">—</span>
                                     @endif
 
                                 </td>
-
-
                                 {{-- Location --}}
                                 <td class="px-4 py-4 align-top">
-
                                     @if($land->mouza)
                                         <div class="font-medium text-slate-700">
                                             {{ $land->mouza }}
                                         </div>
                                     @endif
-
                                     @if($land->district || $land->upazila)
-
                                         <div class="mt-1 text-xs text-slate-500">
-
                                             @if($land->upazila)
                                                 {{ $land->upazila }}
                                             @endif
-
                                             @if($land->district)
                                                 @if($land->upazila)
                                                     ,
                                                 @endif
                                                 {{ $land->district }}
                                             @endif
-
                                         </div>
-
                                     @endif
-
                                     @if(!$land->mouza && !$land->district && !$land->upazila)
                                         <span class="text-slate-400">—</span>
                                     @endif
-
                                 </td>
-
-
                                 {{-- Size --}}
                                 <td class="px-4 py-4 align-top">
-
                                     @if($land->total_land_size !== null)
-
                                         <span class="font-semibold text-slate-700">
                                             {{ number_format((float) $land->total_land_size, 4) }}
                                         </span>
@@ -407,53 +364,35 @@
                                             </div>
                                         @endif
                                     </span>
-
                                 </td>
-
-
                                 {{-- Purchase Price --}}
                                 <td class="px-4 py-4 align-top whitespace-nowrap">
-
                                     <span class="font-semibold text-slate-700">
                                         ৳ {{ number_format((float) $land->purchase_price, 2) }}
                                     </span>
-
                                     @if($land->purchase_date)
-
                                         <div class="mt-1 text-xs text-slate-500">
                                             {{ $land->purchase_date->format('d M Y') }}
                                         </div>
-
                                     @endif
-
                                 </td>
-
-
                                 {{-- Owner --}}
                                 <td class="px-4 py-4 align-top">
-
                                     @if($land->owner_name)
-
                                         <div class="font-medium text-slate-700">
                                             {{ $land->owner_name }}
                                         </div>
-
                                         @if($land->owner_phone)
                                             <div class="mt-1 text-xs text-slate-500">
                                                 {{ $land->owner_phone }}
                                             </div>
                                         @endif
-
                                     @else
                                         <span class="text-slate-400">—</span>
                                     @endif
-
                                 </td>
-
-
                                 {{-- Status --}}
                                 <td class="px-4 py-4 align-top">
-
                                     @php
                                         $statusClasses = match($land->status) {
                                             'available' => 'bg-green-50 text-green-700 border-green-200',
@@ -473,33 +412,20 @@
                                             default => ucfirst(str_replace('_', ' ', $land->status)),
                                         };
                                     @endphp
-
                                     <span class="inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold {{ $statusClasses }}">
                                         {{ $statusLabel }}
                                     </span>
-
                                 </td>
-
-
                                 {{-- Actions --}}
                                 <td class="px-4 py-4 align-top">
-
                                     <div class="flex items-center justify-end gap-1">
-
                                         {{-- View --}}
-                                        <a
-                                            href="{{ route('admin.lands.show', $land) }}"
-                                            title="View"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-blue-600 transition hover:bg-blue-50"
-                                        >
+                                        <a href="{{ route('admin.lands.show', $land) }}" title="View"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-blue-600 transition hover:bg-blue-50" >
                                             <i class="bi bi-eye"></i>
                                         </a>
-
-
                                         {{-- Edit --}}
-                                        <a
-                                            href="{{ route('admin.lands.edit', $land) }}"
-                                            title="Edit"
+                                        <a href="{{ route('admin.lands.edit', $land) }}" title="Edit"
                                             class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-amber-600 transition hover:bg-amber-50"
                                         >
                                             <i class="bi bi-pencil-square"></i>
@@ -508,11 +434,7 @@
                                             @csrf
                                             @method('DELETE')
 
-                                            <button
-                                                type="submit"
-                                                title="Delete"
-                                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
-                                            >
+                                            <button type="submit" title="Delete" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </form>
@@ -566,9 +488,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const selectedBranch = "{{ request('branch_id') }}";
     const selectedProject = "{{ request('project_id') }}";
-
     function filterBranches() {
-
         const companyId = companySelect.value;
 
         Array.from(branchSelect.options).forEach(option => {
@@ -627,13 +547,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.delete-land-form').forEach(form => {
 
         form.addEventListener('submit', function (event) {
-
             event.preventDefault();
-
             const submitForm = this;
-
             if (typeof Swal !== 'undefined') {
-
                 Swal.fire({
                     title: 'Delete Land?',
                     text: 'This land record will be permanently deleted.',
@@ -644,15 +560,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     confirmButtonText: 'Yes, Delete',
                     cancelButtonText: 'Cancel'
                 }).then((result) => {
-
                     if (result.isConfirmed) {
                         submitForm.submit();
                     }
-
                 });
-
             } else {
-
                 if (confirm('Are you sure you want to delete this land record?')) {
                     submitForm.submit();
                 }
