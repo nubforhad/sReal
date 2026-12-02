@@ -18,6 +18,8 @@ use App\Http\Controllers\BuildingClientAssignmentController;
 use App\Http\Controllers\ConstructionCostCategoryController;
 use App\Http\Controllers\ConstructionCostController;
 
+use App\Http\Controllers\BuildingFlatController;
+
 
 
 
@@ -65,6 +67,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('construction-cost-categories', ConstructionCostCategoryController::class)->names('construction-cost-categories');
     Route::resource('construction-costs', ConstructionCostController::class)->names('construction-costs');
     Route::get('construction-costs/{constructionCost}/print',  [ConstructionCostController::class, 'print'])->name('construction-costs.print');
+
+
+    // Building Flat Management
+    Route::resource('building-flats', BuildingFlatController::class);
 
 
 
