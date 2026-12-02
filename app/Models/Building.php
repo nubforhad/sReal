@@ -77,6 +77,10 @@ class Building extends Model
             'remarks',
         ])->withTimestamps();
     }
+    public function flats(): HasMany
+    {
+        return $this->hasMany(BuildingFlat::class);
+    }
 
 
 

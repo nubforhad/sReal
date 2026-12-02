@@ -273,12 +273,8 @@
                     <label class="mb-1 block text-sm font-medium text-slate-700">
                         Cost Category *
                     </label>
-
-                    <select name="construction_cost_category_id" id="category_id" required
-                        class="w-full rounded-lg border border-slate-200 px-3 py-2">
-
+                    <select name="construction_cost_category_id" id="category_id" required class="w-full rounded-lg border border-slate-200 px-3 py-2">
                         <option value="">Select Category</option>
-
                         @foreach($categories as $category)
                         <option value="{{ $category->id }}" data-project="{{ $category->project_id }}"
                             @selected(old('construction_cost_category_id')==$category->id)>
@@ -330,46 +326,53 @@
                         Amount (৳) *
                     </label>
 
-                    <input type="number" name="amount" id="amount" step="0.01" min="0.01" value="{{ old('amount') }}"
-                        required class="w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="Enter amount">
+                    <input type="number" name="amount" id="amount" step="0.01" min="0.01" value="{{ old('amount') }}"  required class="w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="Enter amount">
 
                     @error('amount')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
-
-
                 {{-- Amount in Words --}}
                 <div class="sm:col-span-2">
                     <label class="mb-1 block text-sm font-medium text-slate-700">
                         Amount in Words
                     </label>
 
-                    <input type="text" name="amount_words" id="amount_words" value="{{ old('amount_words') }}" readonly
-                        class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
-                        placeholder="Automatic amount in words">
-
+                    <input type="text" name="amount_words" id="amount_words" value="{{ old('amount_words') }}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2" placeholder="Automatic amount in words">
                     @error('amount_words')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
-
-
                 {{-- Document --}}
                 <div class="sm:col-span-2">
                     <label class="mb-1 block text-sm font-medium text-slate-700">
                         Document
                     </label>
-
-                    <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-
-                    <p class="mt-1 text-xs text-slate-500">
-                        PDF, JPG, PNG, DOC, DOCX. Maximum 5 MB.
-                    </p>
-
+                    <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"  class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                    <p class="mt-1 text-xs text-slate-500">  PDF, JPG, PNG, DOC, DOCX. Maximum 5 MB. </p>
                     @error('document')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-slate-700">
+                        Point <span class="text-red-500">*</span>
+                    </label>
+                    <select name="point" required class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Select Point</option>
+                        <option value="1" {{ old('point') == '1' ? 'selected' : '' }}>
+                            Very Good (+1)
+                        </option>
+                        <option value="0" {{ old('point') == '0' ? 'selected' : '' }}>
+                            Good (0)
+                        </option>
+                        <option value="-1" {{ old('point') == '-1' ? 'selected' : '' }}>
+                            Bad (-1)
+                        </option>
+                    </select>
+
+                    @error('point')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -429,9 +432,7 @@
 
     // CLIENT INFORMATION
     function updateClientDetails() {
-
         const selected = assignment.options[assignment.selectedIndex];
-
         if (!selected || !selected.value) {
             clientCode.value = '';
             clientAddress.value = '';
@@ -445,17 +446,11 @@
 
     // BUILDING FILTER
     function filterBuildings() {
-
         const projectId = project.value;
-
         Array.from(building.options).forEach(option => {
-
             if (!option.value) return;
-
             option.hidden = option.dataset.project !== projectId;
-
         });
-
         if (building.selectedOptions[0]?.hidden) {
             building.value = '';
         }
@@ -464,38 +459,25 @@
 
     // CLIENT FILTER
     function filterAssignments() {
-
         const buildingId = building.value;
-
         Array.from(assignment.options).forEach(option => {
-
             if (!option.value) return;
-
             option.hidden = option.dataset.building !== buildingId;
-
         });
-
         if (assignment.selectedOptions[0]?.hidden) {
             assignment.value = '';
         }
-
         updateClientDetails();
     }
 
 
     // CATEGORY FILTER
     function filterCategories() {
-
         const projectId = project.value;
-
         Array.from(category.options).forEach(option => {
-
             if (!option.value) return;
-
             option.hidden = option.dataset.project !== projectId;
-
         });
-
         if (category.selectedOptions[0]?.hidden) {
             category.value = '';
         }
@@ -519,11 +501,8 @@
         ];
 
         function convert(n) {
-
             if (n === 0) return '';
-
             if (n < 20) return ones[n];
-
             if (n < 100) {
                 return tens[Math.floor(n / 10)] +
                     (n % 10 ? ' ' + ones[n % 10] : '');
@@ -549,7 +528,6 @@
         }
 
         if (!Number.isFinite(number) || number < 0) return '';
-
         const taka = Math.floor(number);
         const paisa = Math.round((number - taka) * 100);
 
@@ -566,14 +544,11 @@
 
 
     function updateAmountWords() {
-
         const value = amountInput.value;
-
         if (value === '' || !Number.isFinite(Number(value)) || Number(value) < 0) {
             amountWords.value = '';
             return;
         }
-
         amountWords.value = numberToWords(Number(value));
     }
 
@@ -588,9 +563,7 @@
     });
 
     building.addEventListener('change', filterAssignments);
-
     assignment.addEventListener('change', updateClientDetails);
-
     amountInput.addEventListener('input', updateAmountWords);
 
 

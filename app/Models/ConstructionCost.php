@@ -23,6 +23,7 @@ class ConstructionCost extends Model
         'amount',
         'description',
         'document',
+        'point',
 
         // Money Receipt Information
         'purpose',

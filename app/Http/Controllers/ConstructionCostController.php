@@ -237,6 +237,11 @@ class ConstructionCostController extends Controller
                 'string',
                 'max:5000',
             ],
+            'point' => [
+                'nullable',
+                'string',
+                'max:10',
+            ],
 
             'document' => [
                 'nullable',
@@ -244,6 +249,9 @@ class ConstructionCostController extends Controller
                 'mimes:pdf,jpg,jpeg,png,doc,docx',
                 'max:5120',
             ],
+
+           
+
         ]);
 
         $user = auth()->user();

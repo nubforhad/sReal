@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('amount', 15, 2);
             $table->text('description')->nullable();
             $table->string('document')->nullable();
+            $table->string('point')->nullable();
             $table->foreignId('created_by')
                 ->nullable()
                 ->constrained('users')
