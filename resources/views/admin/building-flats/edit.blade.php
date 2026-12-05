@@ -35,18 +35,11 @@
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="mb-1 block text-sm font-medium text-slate-700">Building</label>
-                    <input type="text"
-                           value="{{ $flat->building->building_name ?? '-' }}"
-                           readonly
-                           class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+                    <input type="text" value="{{ $flat->building->building_name ?? '-' }}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
                 </div>
-
                 <div>
                     <label class="mb-1 block text-sm font-medium text-slate-700">Project</label>
-                    <input type="text"
-                           value="{{ $flat->project->project_name ?? '-' }}"
-                           readonly
-                           class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+                    <input type="text" value="{{ $flat->project->project_name ?? '-' }}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
                 </div>
             </div>
         </div>
@@ -96,21 +89,14 @@
 
                 <div>
                     <label class="mb-1 block text-sm font-medium text-slate-700">Size (Sqft)</label>
-                    <input type="number" name="size_sqft"
-                           value="{{ old('size_sqft', $flat->size_sqft) }}"
-                           min="0" step="0.01"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+                    <input type="number" name="size_sqft" value="{{ old('size_sqft', $flat->size_sqft) }}" min="0" step="0.01" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
                     @error('size_sqft')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
-
                 <div>
                     <label class="mb-1 block text-sm font-medium text-slate-700">Flat Price</label>
-                    <input type="number" name="price"
-                           value="{{ old('price', $flat->price) }}"
-                           min="0" step="0.01"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+                    <input type="number" name="price" value="{{ old('price', $flat->price) }}" min="0" step="0.01" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
                     @error('price')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror

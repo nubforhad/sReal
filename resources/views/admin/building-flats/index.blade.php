@@ -4,6 +4,115 @@
 @section('content')
 <div class="space-y-5 p-4 md:p-6">
 
+{{-- Building Wise Flat Stock --}}
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+    @foreach($buildings as $building)
+
+        @php
+            $total = (int) ($building->total_flats ?? 0);
+            $created = (int) $building->flats_count;
+            $remaining = max(0, $total - $created);
+
+            $percentage = $total > 0
+                ? min(100, ($created / $total) * 100)
+                : 0;
+        @endphp
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="font-semibold text-slate-800">
+                        {{ $building->building_name }}
+                    </h3>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        {{ $building->project->project_name ?? '-' }}
+                    </p>
+                </div>
+
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {{ number_format($percentage, 0) }}% Created
+                </span>
+            </div>
+
+            <div class="mt-5 grid grid-cols-3 gap-2 text-center">
+
+                <div class="rounded-lg bg-slate-50 p-3">
+                    <p class="text-xs text-slate-500">Total</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-800">
+                        {{ $total }}
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-blue-50 p-3">
+                    <p class="text-xs text-blue-600">Created</p>
+                    <p class="mt-1 text-2xl font-bold text-blue-700">
+                        {{ $created }}
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-orange-50 p-3">
+                    <p class="text-xs text-orange-600">Remaining</p>
+                    <p class="mt-1 text-2xl font-bold text-orange-700">
+                        {{ $remaining }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <div class="mb-2 flex justify-between text-xs text-slate-500">
+                    <span>Flat Creation Progress</span>
+                    <span>{{ $created }} / {{ $total }}</span>
+                </div>
+
+                <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                        class="h-full rounded-full bg-blue-600 transition-all"
+                        style="width: {{ $percentage }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 text-xs">
+
+                <p class="text-green-700">
+                    Available: <strong>{{ $building->available_flats_count }}</strong>
+                </p>
+
+                <p class="text-yellow-700">
+                    Booked: <strong>{{ $building->booked_flats_count }}</strong>
+                </p>
+
+                <p class="text-blue-700">
+                    Allocated: <strong>{{ $building->allocated_flats_count }}</strong>
+                </p>
+
+                <p class="text-red-700">
+                    Sold: <strong>{{ $building->sold_flats_count }}</strong>
+                </p>
+
+            </div>
+
+            @if($remaining > 0)
+                <p class="mt-3 text-xs font-medium text-green-600">
+                    {{ $remaining }} more flat(s) can be created.
+                </p>
+            @else
+                <p class="mt-3 text-xs font-medium text-red-600">
+                    Flat stock is full.
+                </p>
+            @endif
+
+        </div>
+
+    @endforeach
+
+</div>
+
+
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Building Flats</h1>

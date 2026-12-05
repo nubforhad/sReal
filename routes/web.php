@@ -20,6 +20,8 @@ use App\Http\Controllers\ConstructionCostController;
 
 use App\Http\Controllers\BuildingFlatController;
 
+use App\Http\Controllers\FlatAllocationController;
+
 
 
 
@@ -71,6 +73,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     // Building Flat Management
     Route::resource('building-flats', BuildingFlatController::class);
+
+    // Flat Allocation Routes
+    Route::get('flat-allocations', [FlatAllocationController::class, 'index'])->name('flat-allocations.index');
+    Route::get('flat-allocations/create', [FlatAllocationController::class, 'create'])->name('flat-allocations.create');
+    Route::post('flat-allocations', [FlatAllocationController::class, 'store'])->name('flat-allocations.store');
+    Route::delete('flat-allocations/{id}', [FlatAllocationController::class, 'destroy'])->name('flat-allocations.destroy');
 
 
 

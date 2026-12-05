@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class BuildingFlat extends Model
 {
@@ -46,4 +47,15 @@ class BuildingFlat extends Model
     {
         return $this->belongsTo(Building::class);
     }
+
+      public function assignment(): HasOne
+    {
+        return $this->hasOne(
+            BuildingClientAssignment::class,
+            'building_flat_id'
+        );
+    }
+
+
+
 }

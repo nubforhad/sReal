@@ -346,30 +346,20 @@
                     <label class="mb-2 block text-sm font-medium text-slate-700">
                         Architect Name
                     </label>
-
-                    <input type="text" name="architect_name"
-                           value="{{ old('architect_name') }}"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
-
+                    <input type="text" name="architect_name" value="{{ old('architect_name') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
                     @error('architect_name')
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
-
                 <div>
                     <label class="mb-2 block text-sm font-medium text-slate-700">
                         Engineer Designation
                     </label>
-
-                    <input type="text" name="engineer_name"
-                           value="{{ old('engineer_name') }}"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
-
+                    <input type="text" name="engineer_name"  value="{{ old('engineer_name') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
                     @error('engineer_name')
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
-
             </div>
         </div>
 
