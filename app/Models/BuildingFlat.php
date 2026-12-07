@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BuildingFlat extends Model
 {
@@ -54,6 +55,10 @@ class BuildingFlat extends Model
             BuildingClientAssignment::class,
             'building_flat_id'
         );
+    }
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(FlatAllocation::class, 'building_flat_id');
     }
 
 

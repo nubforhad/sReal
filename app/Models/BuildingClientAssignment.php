@@ -46,4 +46,10 @@ class BuildingClientAssignment extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    // Flat relationship
+    public function flat(): BelongsTo
+    {
+        return $this->belongsTo(BuildingFlat::class, 'building_flat_id');
+    }
 }

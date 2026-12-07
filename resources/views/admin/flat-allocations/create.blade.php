@@ -21,15 +21,12 @@
                 </ul>
             </div>
         @endif
-
         <div class="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
-
             @if($clients->isEmpty())
                 <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800">
                     No clients found in your accessible company/branch.
                 </div>
             @endif
-
             @if($flats->isEmpty())
                 <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800">
                     No available flats found. Please add flats or cancel an existing allocation.
@@ -38,18 +35,14 @@
 
             <form action="{{ route('admin.flat-allocations.store') }}" method="POST">
                 @csrf
-
                 <div class="space-y-5">
-
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-2">
                             Select Client <span class="text-red-500">*</span>
                         </label>
-
                         <select name="client_id" required
                                 class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                             <option value="">-- Select Client --</option>
-
                             @foreach($clients as $client)
                                 <option value="{{ $client->id }}"
                                     {{ old('client_id') == $client->id ? 'selected' : '' }}>
@@ -61,16 +54,12 @@
                             @endforeach
                         </select>
                     </div>
-
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-2">
                             Select Available Flat <span class="text-red-500">*</span>
                         </label>
-
-                        <select name="building_flat_id" required
-                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
+                        <select name="building_flat_id" required class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                             <option value="">-- Select Flat --</option>
-
                             @foreach($flats as $flat)
                                 <option value="{{ $flat->id }}"
                                     {{ old('building_flat_id') == $flat->id ? 'selected' : '' }}>
@@ -81,28 +70,18 @@
                                 </option>
                             @endforeach
                         </select>
-
                         <p class="text-xs text-slate-500 mt-2">
                             Only available flats are shown here.
                         </p>
                     </div>
-
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-2">
-                            Allocation Date
-                        </label>
-
-                        <input type="date"
-                               name="assigned_at"
-                               value="{{ old('assigned_at', date('Y-m-d')) }}"
-                               class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
+                        <label class="block text-sm font-medium text-slate-700 mb-2"> Allocation Date </label>
+                        <input type="date"  name="assigned_at"  value="{{ old('assigned_at', date('Y-m-d')) }}" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                     </div>
-
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-2">
                             Remarks
                         </label>
-
                         <textarea name="remarks"
                                   rows="3"
                                   class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500"

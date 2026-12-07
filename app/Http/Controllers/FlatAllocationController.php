@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\BuildingFlat;
-use App\Models\BuildingClientAssignment;
 use App\Models\Client;
+use App\Models\FlatAllocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,13 +44,13 @@ class FlatAllocationController extends Controller
     }
 
     /**
-     * Accessible Assignments
+     * Accessible Flat Allocations
      */
-    private function assignments()
+    private function allocations()
     {
         $user = auth()->user();
 
-        return BuildingClientAssignment::query()
+        return FlatAllocation::query()
             ->when($user->company_id, function ($query) use ($user) {
                 $query->where('company_id', $user->company_id);
             })
@@ -64,7 +64,7 @@ class FlatAllocationController extends Controller
      */
     public function index()
     {
-        $assignments = $this->assignments()
+        $assignments = $this->allocations()
             ->with([
                 'client',
                 'building',
@@ -131,7 +131,7 @@ class FlatAllocationController extends Controller
                 'integer',
             ],
 
-            'assigned_at' => [
+            'allocated_at' => [
                 'nullable',
                 'date',
             ],
@@ -150,6 +150,7 @@ class FlatAllocationController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Only available flats can be allocated.
             if ($flat->status !== 'available') {
                 throw ValidationException::withMessages([
                     'building_flat_id' =>
@@ -157,12 +158,12 @@ class FlatAllocationController extends Controller
                 ]);
             }
 
+            // Get accessible client.
             $client = $this->clients()
                 ->whereKey($validated['client_id'])
                 ->firstOrFail();
 
-            // Client and Flat must belong to the same project,
-            // company and branch.
+            // Client and Flat must belong to the same scope.
             if (
                 $client->company_id != $flat->company_id ||
                 $client->branch_id != $flat->branch_id ||
@@ -174,34 +175,34 @@ class FlatAllocationController extends Controller
                 ]);
             }
 
-            // Double-check that this flat has no assignment.
-            $alreadyAssigned = BuildingClientAssignment::where(
-                'building_flat_id',
-                $flat->id
-            )->exists();
+            // Check active allocation for this flat.
+            $alreadyAllocated = FlatAllocation::query()
+                ->where('building_flat_id', $flat->id)
+                ->where('status', 'active')
+                ->exists();
 
-            if ($alreadyAssigned) {
+            if ($alreadyAllocated) {
                 throw ValidationException::withMessages([
                     'building_flat_id' =>
                         'This flat has already been allocated.',
                 ]);
             }
 
-            // Create Assignment
-            BuildingClientAssignment::create([
+            // Create new allocation history.
+            FlatAllocation::create([
                 'company_id' => $flat->company_id,
                 'branch_id' => $flat->branch_id,
                 'project_id' => $flat->project_id,
                 'building_id' => $flat->building_id,
-                'client_id' => $client->id,
                 'building_flat_id' => $flat->id,
-                'assigned_at' => $validated['assigned_at']
+                'client_id' => $client->id,
+                'allocated_at' => $validated['allocated_at']
                     ?? now()->toDateString(),
                 'status' => 'active',
                 'remarks' => $validated['remarks'] ?? null,
             ]);
 
-            // Update Flat Status
+            // Update flat status.
             $flat->update([
                 'status' => 'allocated',
             ]);
@@ -213,31 +214,40 @@ class FlatAllocationController extends Controller
     }
 
     /**
-     * Cancel Allocation
+     * Cancel Flat Allocation
      */
     public function destroy($id)
     {
         DB::transaction(function () use ($id) {
 
-            $assignment = $this->assignments()
+            $allocation = $this->allocations()
                 ->whereKey($id)
+                ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($assignment->building_flat_id) {
-
-                $flat = $this->flats()
-                    ->whereKey($assignment->building_flat_id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($flat && $flat->status === 'allocated') {
-                    $flat->update([
-                        'status' => 'available',
-                    ]);
-                }
+            if ($allocation->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'allocation' => 'This allocation is already cancelled.',
+                ]);
             }
 
-            $assignment->delete();
+            // Lock related flat.
+            $flat = $this->flats()
+                ->whereKey($allocation->building_flat_id)
+                ->lockForUpdate()
+                ->first();
+
+            // Cancel allocation but preserve history.
+            $allocation->update([
+                'status' => 'cancelled',
+            ]);
+
+            // Make flat available again.
+            if ($flat && $flat->status === 'allocated') {
+                $flat->update([
+                    'status' => 'available',
+                ]);
+            }
         });
 
         return redirect()

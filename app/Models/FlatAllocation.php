@@ -5,41 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class BuildingClientAssignment extends Model
+class FlatAllocation extends Model
 {
     protected $fillable = [
         'company_id',
         'branch_id',
         'project_id',
         'building_id',
-        'client_id',
         'building_flat_id',
-        'assigned_at',
+        'client_id',
+        'allocated_at',
         'status',
         'remarks',
     ];
 
     protected $casts = [
-        'assigned_at' => 'date',
+        'allocated_at' => 'date',
     ];
-
-    public function building(): BelongsTo
-    {
-        return $this->belongsTo(Building::class);
-    }
-
-    public function client(): BelongsTo
-    {
-        return $this->belongsTo(Client::class);
-    }
-
-    public function flat(): BelongsTo
-    {
-        return $this->belongsTo(
-            BuildingFlat::class,
-            'building_flat_id'
-        );
-    }
 
     public function company(): BelongsTo
     {
@@ -54,5 +36,20 @@ class BuildingClientAssignment extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function building(): BelongsTo
+    {
+        return $this->belongsTo(Building::class);
+    }
+
+    public function flat(): BelongsTo
+    {
+        return $this->belongsTo(BuildingFlat::class, 'building_flat_id');
+    }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
     }
 }
