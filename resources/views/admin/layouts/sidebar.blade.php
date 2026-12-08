@@ -390,12 +390,20 @@
                         :class="{ 'rotate-180': open }"></i>
                 </button>
                 <div x-show="open" x-cloak class="mt-1 space-y-1 pl-11">
-                    <span class="block rounded-lg px-3 py-2 text-sm text-slate-400">
-                        Payments
-                    </span>
-                    <span class="block rounded-lg px-3 py-2 text-sm text-slate-400">
-                        Income
-                    </span>
+                     <a href="#"  = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition
+                            
+                                ? 'bg-blue-50 font-medium text-blue-700'
+                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' ">
+                        <i class="bi bi-building"></i>
+                        <span> payments </span>
+                    </a>
+                    <a href="{{ route('admin.income-categories.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition
+                            {{ request()->routeIs('admin.income-categories.*')
+                                ? 'bg-blue-50 font-medium text-blue-700'
+                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
+                        <i class="bi bi-building"></i>
+                        <span> Income Category </span>
+                    </a>
                     <span class="block rounded-lg px-3 py-2 text-sm text-slate-400">
                         Expenses
                     </span>
