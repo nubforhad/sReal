@@ -2,6 +2,8 @@
 @extends('admin.layouts.app')
 
 @section('content')
+ 
+
 <div class="p-4 md:p-6 space-y-6">
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -122,23 +124,47 @@
                                 @endif
                             </td>
 
+                            
                             <td class="px-4 py-3 text-right">
-                                @if($assignment->building_flat_id)
-                                    <form action="{{ route('admin.flat-allocations.destroy', $assignment->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Are you sure you want to cancel this flat allocation?')">
+                                <div class="flex items-center justify-end gap-2">
+
+                                    {{-- Cancel Allocation --}}
+                                    @if($assignment->status === 'active')
+                                        <form
+                                            action="{{ route('admin.flat-allocations.destroy', $assignment->id) }}"
+                                            method="POST" class="cancel-allocation-form" >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button
+                                                type="submit"
+                                                class="px-3 py-1.5 rounded-lg bg-yellow-50 text-yellow-700 hover:bg-yellow-100"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    {{-- Delete Allocation --}}
+                                    <form
+                                        action="{{ route('admin.flat-allocations.delete', $assignment->id) }}"
+                                        method="POST"
+                                        class="delete-allocation-form"
+                                    >
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit"
-                                                class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
-                                            Cancel
+                                        <button
+                                            type="submit"
+                                            class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                                        >
+                                            Delete
                                         </button>
                                     </form>
-                                @else
-                                    <span class="text-slate-400">—</span>
-                                @endif
+
+                                </div>
                             </td>
+
                         </tr>
                     @empty
                         <tr>
@@ -156,4 +182,55 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Cancel Confirmation
+        document.querySelectorAll('.cancel-allocation-form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'This flat will become available again.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d97706',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Yes, cancel it!',
+                    cancelButtonText: 'No, keep it'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        // Delete Confirmation
+        document.querySelectorAll('.delete-allocation-form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'This allocation history will be permanently deleted.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+    });
+</script>
+
 @endsection

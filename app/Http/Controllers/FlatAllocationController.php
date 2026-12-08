@@ -109,10 +109,7 @@ class FlatAllocationController extends Controller
             ->orderBy('flat_number')
             ->get();
 
-        return view(
-            'admin.flat-allocations.create',
-            compact('clients', 'flats')
-        );
+        return view( 'admin.flat-allocations.create', compact('clients', 'flats'));
     }
 
     /**
@@ -125,17 +122,14 @@ class FlatAllocationController extends Controller
                 'required',
                 'integer',
             ],
-
             'building_flat_id' => [
                 'required',
                 'integer',
             ],
-
             'allocated_at' => [
                 'nullable',
                 'date',
             ],
-
             'remarks' => [
                 'nullable',
                 'string',
@@ -145,11 +139,7 @@ class FlatAllocationController extends Controller
         DB::transaction(function () use ($validated) {
 
             // Lock selected flat to prevent simultaneous allocation.
-            $flat = $this->flats()
-                ->whereKey($validated['building_flat_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
-
+            $flat = $this->flats()->whereKey($validated['building_flat_id'])->lockForUpdate()->firstOrFail();
             // Only available flats can be allocated.
             if ($flat->status !== 'available') {
                 throw ValidationException::withMessages([
@@ -157,11 +147,8 @@ class FlatAllocationController extends Controller
                         'This flat is no longer available.',
                 ]);
             }
-
             // Get accessible client.
-            $client = $this->clients()
-                ->whereKey($validated['client_id'])
-                ->firstOrFail();
+            $client = $this->clients()->whereKey($validated['client_id'])->firstOrFail();
 
             // Client and Flat must belong to the same scope.
             if (
@@ -176,10 +163,7 @@ class FlatAllocationController extends Controller
             }
 
             // Check active allocation for this flat.
-            $alreadyAllocated = FlatAllocation::query()
-                ->where('building_flat_id', $flat->id)
-                ->where('status', 'active')
-                ->exists();
+            $alreadyAllocated = FlatAllocation::query()->where('building_flat_id', $flat->id)->where('status', 'active')->exists();
 
             if ($alreadyAllocated) {
                 throw ValidationException::withMessages([
@@ -250,8 +234,42 @@ class FlatAllocationController extends Controller
             }
         });
 
+        return redirect()->route('admin.flat-allocations.index')->with('success', 'Flat allocation cancelled successfully.');
+    }
+
+    public function delete($id)
+    {
+        DB::transaction(function () use ($id) {
+
+            $allocation = $this->allocations()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Lock related flat.
+            $flat = $this->flats()
+                ->whereKey($allocation->building_flat_id)
+                ->lockForUpdate()
+                ->first();
+
+            // If allocation is active, release the flat.
+            if (
+                $allocation->status === 'active' &&
+                $flat &&
+                $flat->status === 'allocated'
+            ) {
+                $flat->update([
+                    'status' => 'available',
+                ]);
+            }
+
+            // Permanently delete allocation record.
+            $allocation->delete();
+        });
+
         return redirect()
             ->route('admin.flat-allocations.index')
-            ->with('success', 'Flat allocation cancelled successfully.');
+            ->with('success', 'Allocation deleted and flat released successfully.');
     }
+
 }

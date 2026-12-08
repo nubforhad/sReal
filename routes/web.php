@@ -79,6 +79,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('flat-allocations/create', [FlatAllocationController::class, 'create'])->name('flat-allocations.create');
     Route::post('flat-allocations', [FlatAllocationController::class, 'store'])->name('flat-allocations.store');
     Route::delete('flat-allocations/{id}', [FlatAllocationController::class, 'destroy'])->name('flat-allocations.destroy');
+    Route::delete('flat-allocations/{id}/delete', [FlatAllocationController::class, 'delete'])->name('flat-allocations.delete');
 
 
 
