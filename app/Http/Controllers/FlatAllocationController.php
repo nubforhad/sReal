@@ -267,9 +267,7 @@ class FlatAllocationController extends Controller
             $allocation->delete();
         });
 
-        return redirect()
-            ->route('admin.flat-allocations.index')
-            ->with('success', 'Allocation deleted and flat released successfully.');
+        return redirect()->route('admin.flat-allocations.index')->with('success', 'Allocation deleted and flat released successfully.');
     }
 
 }

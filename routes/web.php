@@ -21,6 +21,7 @@ use App\Http\Controllers\ConstructionCostController;
 use App\Http\Controllers\BuildingFlatController;
 
 use App\Http\Controllers\FlatAllocationController;
+use App\Http\Controllers\IncomeCategoryController;
 
 
 
@@ -83,7 +84,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
 
 
-    
+    Route::resource('income-categories', IncomeCategoryController::class)->names('income-categories');
+
+
+
 
 });
 
