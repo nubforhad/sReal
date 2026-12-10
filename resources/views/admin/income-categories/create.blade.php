@@ -25,26 +25,67 @@
 
                 <div class="space-y-5">
 
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">
-                            Project <span class="text-red-500">*</span>
-                        </label>
+                   
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                        <select name="project_id" required
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">Select Project</option>
-                            @foreach($projects as $project)
-                                <option value="{{ $project->id }}"
-                                    {{ old('project_id') == $project->id ? 'selected' : '' }}>
-                                    {{ $project->name }}
-                                </option>
-                            @endforeach
-                        </select>
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">
+            Company <span class="text-red-500">*</span>
+        </label>
 
-                        @error('project_id')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+        <select name="company_id" id="company_id" required
+            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+            <option value="">Select Company</option>
+            @foreach($companies as $company)
+                <option value="{{ $company->id }}"
+                    {{ old('company_id') == $company->id ? 'selected' : '' }}>
+                    {{ $company->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('company_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">
+            Branch <span class="text-red-500">*</span>
+        </label>
+
+        <select name="branch_id" id="branch_id" required
+            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+            <option value="">Select Branch</option>
+            @foreach($branches as $branch)
+                <option value="{{ $branch->id }}"
+                    data-company="{{ $branch->company_id }}"
+                    {{ old('branch_id') == $branch->id ? 'selected' : '' }}>
+                    {{ $branch->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('branch_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+    </div>
+
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-slate-700 mb-1">
+            Project <span class="text-red-500">*</span>
+        </label>
+
+        <select name="project_id" id="project_id" required
+            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+            <option value="">Select Project</option>
+            @foreach($projects as $project)
+                <option value="{{ $project->id }}"
+                    data-company="{{ $project->company_id }}"
+                    data-branch="{{ $project->branch_id }}"
+                    {{ old('project_id') == $project->id ? 'selected' : '' }}>
+                    {{ $project->project_name }} ({{ $project->project_code }})
+                </option>
+            @endforeach
+        </select>
+        @error('project_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+    </div>
+
+</div>
 
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">
@@ -122,6 +163,51 @@
         });
     </script>
 @endif
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const company = document.getElementById('company_id');
+    const branch = document.getElementById('branch_id');
+    const project = document.getElementById('project_id');
+
+    function filterOptions(select, callback, placeholder) {
+        const selected = select.value;
+
+        Array.from(select.options).forEach((option, index) => {
+            if (index === 0) return;
+            option.hidden = !callback(option);
+        });
+
+        if (selected && select.selectedOptions[0]?.hidden) {
+            select.value = '';
+        }
+    }
+
+    function updateBranches() {
+        filterOptions(branch, option =>
+            option.dataset.company === company.value,
+            'Select Branch'
+        );
+
+        updateProjects();
+    }
+
+    function updateProjects() {
+        filterOptions(project, option =>
+            option.dataset.company === company.value &&
+            option.dataset.branch === branch.value,
+            'Select Project'
+        );
+    }
+
+    company.addEventListener('change', updateBranches);
+    branch.addEventListener('change', updateProjects);
+
+    updateBranches();
+});
+</script>
 
 <script>
 document.getElementById('incomeCategoryForm').addEventListener('submit', function (e) {

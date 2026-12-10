@@ -3,79 +3,77 @@
 namespace App\Http\Controllers;
 
 use App\Models\IncomeCategory;
+use App\Models\Company;
+use App\Models\Branch;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class IncomeCategoryController extends Controller
 {
-    private function categoryQuery()
-    {
-        $user = auth()->user();
-
-        return IncomeCategory::where('company_id', $user->company_id)
-            ->where('branch_id', $user->branch_id);
-    }
-
-    private function projectsQuery()
-    {
-        $user = auth()->user();
-
-        return Project::where('company_id', $user->company_id)
-            ->where('branch_id', $user->branch_id);
-    }
-
     public function index()
     {
-        $categories = $this->categoryQuery()
-            ->with(['company', 'branch', 'project'])
-            ->latest()
-            ->paginate(15);
+        $categories = IncomeCategory::with([
+            'company',
+            'branch',
+            'project'
+        ])->latest()->paginate(15);
 
         return view('admin.income-categories.index', compact('categories'));
     }
 
     public function create()
     {
-        $projects = $this->projectsQuery()
+        $companies = Company::where('status', true)
             ->orderBy('name')
             ->get();
 
-        return view('admin.income-categories.create', compact('projects'));
+        $branches = Branch::where('status', true)
+            ->orderBy('name')
+            ->get();
+
+        $projects = Project::orderBy('project_name')->get();
+
+        return view('admin.income-categories.create', compact(
+            'companies',
+            'branches',
+            'projects'
+        ));
     }
 
     public function store(Request $request)
     {
-        $user = auth()->user();
-
         $validated = $request->validate([
+            'company_id' => ['required', 'exists:companies,id'],
+
+            'branch_id' => [
+                'required',
+                Rule::exists('branches', 'id')
+                    ->where('company_id', $request->company_id),
+            ],
+
             'project_id' => [
                 'required',
                 Rule::exists('projects', 'id')
-                    ->where('company_id', $user->company_id)
-                    ->where('branch_id', $user->branch_id),
+                    ->where('company_id', $request->company_id)
+                    ->where('branch_id', $request->branch_id),
             ],
+
             'name' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('income_categories', 'name')
-                    ->where('company_id', $user->company_id)
-                    ->where('branch_id', $user->branch_id)
+                    ->where('company_id', $request->company_id)
+                    ->where('branch_id', $request->branch_id)
                     ->where('project_id', $request->project_id),
             ],
+
             'description' => ['nullable', 'string'],
             'status' => ['required', 'boolean'],
         ]);
 
-        IncomeCategory::create([
-            'company_id' => $user->company_id,
-            'branch_id' => $user->branch_id,
-            'project_id' => $validated['project_id'],
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'status' => $validated['status'],
-        ]);
+        IncomeCategory::create($validated);
 
         return redirect()
             ->route('admin.income-categories.index')
@@ -84,51 +82,62 @@ class IncomeCategoryController extends Controller
 
     public function edit(string $id)
     {
-        $category = $this->categoryQuery()->findOrFail($id);
+        $category = IncomeCategory::findOrFail($id);
 
-        $projects = $this->projectsQuery()
+        $companies = Company::where('status', true)
             ->orderBy('name')
             ->get();
 
-        return view(
-            'admin.income-categories.edit',
-            compact('category', 'projects')
-        );
+        $branches = Branch::where('status', true)
+            ->orderBy('name')
+            ->get();
+
+        $projects = Project::orderBy('project_name')->get();
+
+        return view('admin.income-categories.edit', compact(
+            'category',
+            'companies',
+            'branches',
+            'projects'
+        ));
     }
 
     public function update(Request $request, string $id)
     {
-        $user = auth()->user();
-
-        $category = $this->categoryQuery()->findOrFail($id);
+        $category = IncomeCategory::findOrFail($id);
 
         $validated = $request->validate([
+            'company_id' => ['required', 'exists:companies,id'],
+
+            'branch_id' => [
+                'required',
+                Rule::exists('branches', 'id')
+                    ->where('company_id', $request->company_id),
+            ],
+
             'project_id' => [
                 'required',
                 Rule::exists('projects', 'id')
-                    ->where('company_id', $user->company_id)
-                    ->where('branch_id', $user->branch_id),
+                    ->where('company_id', $request->company_id)
+                    ->where('branch_id', $request->branch_id),
             ],
+
             'name' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('income_categories', 'name')
-                    ->where('company_id', $user->company_id)
-                    ->where('branch_id', $user->branch_id)
+                    ->where('company_id', $request->company_id)
+                    ->where('branch_id', $request->branch_id)
                     ->where('project_id', $request->project_id)
                     ->ignore($category->id),
             ],
+
             'description' => ['nullable', 'string'],
             'status' => ['required', 'boolean'],
         ]);
 
-        $category->update([
-            'project_id' => $validated['project_id'],
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'status' => $validated['status'],
-        ]);
+        $category->update($validated);
 
         return redirect()
             ->route('admin.income-categories.index')
@@ -137,7 +146,7 @@ class IncomeCategoryController extends Controller
 
     public function destroy(string $id)
     {
-        $category = $this->categoryQuery()->findOrFail($id);
+        $category = IncomeCategory::findOrFail($id);
 
         $category->delete();
 

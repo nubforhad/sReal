@@ -391,7 +391,6 @@
                 </button>
                 <div x-show="open" x-cloak class="mt-1 space-y-1 pl-11">
                      <a href="#"  = false" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition
-                            
                                 ? 'bg-blue-50 font-medium text-blue-700'
                                 : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' ">
                         <i class="bi bi-building"></i>
@@ -480,7 +479,6 @@
                     <p class="truncate text-xs font-semibold text-slate-700">
                         {{ auth()->user()->getRoleNames()->first() ?? 'User' }}
                     </p>
-
                     <p class="text-[10px] text-slate-400">
                         Access Level
                     </p>
